@@ -4,14 +4,18 @@
 
 #include "CMesh.h"
 #include "core/pack/IPack.h"
+#include "ecs/MEcs.h"
 
 namespace rigkit {
 
 /**
  * @brief Manifold CSG kernel pack — solids export to `CMesh`.
  * @details When CMake finds/fetches Manifold, `available()` is true and cube /
- * boolean helpers fill triangle meshes. Opt-in / desktop-first on Pi until arm64
- * is verified.
+ * cylinder / sphere / boolean helpers fill meshes (n-gon `loops` via
+ * `meshFinishFaces`). Default ON so Pi and desktop both get a real kernel.
+ * `bakeToMesh` walks `CCadBox` / `CCadCylinder` / `CCadSphere` / `CCadBoolean`.
+ * Extrude, revolve, and per-edge fillet are authored data — not evaluated here.
+ * Bake in Setup, not every frame.
  */
 class rigManifold : public IPack {
   public:
@@ -24,8 +28,15 @@ class rigManifold : public IPack {
 
 	const std::string& lastError() const { return m_lastError; }
 
-	/** @brief Axis-aligned cube → triangle `CMesh`. */
+	/** @brief Axis-aligned cube → `CMesh`. */
 	bool makeCube(ecs::CMesh& out, float sx, float sy, float sz, bool center = true);
+
+	/** @brief Cylinder (height along +Y) → `CMesh`. `circularSegments` 0 = kernel default. */
+	bool makeCylinder(ecs::CMesh& out, float radius, float height, int circularSegments = 0,
+					  bool center = true);
+
+	/** @brief Sphere at the origin → `CMesh`. `circularSegments` 0 = kernel default. */
+	bool makeSphere(ecs::CMesh& out, float radius, int circularSegments = 0);
 
 	/** @brief Boolean difference of two triangle meshes → `out`. */
 	bool makeDifference(ecs::CMesh& out, const ecs::CMesh& a, const ecs::CMesh& b);
@@ -33,7 +44,18 @@ class rigManifold : public IPack {
 	/** @brief Boolean union of two triangle meshes → `out`. */
 	bool makeUnion(ecs::CMesh& out, const ecs::CMesh& a, const ecs::CMesh& b);
 
+	/** @brief Boolean intersection of two triangle meshes → `out`. */
+	bool makeIntersection(ecs::CMesh& out, const ecs::CMesh& a, const ecs::CMesh& b);
+
+	/**
+	 * @brief Evaluate `rig.cad.*` on `e` into `CMesh` (source of truth stays CAD).
+	 * @details Recurses boolean operands. Applies each operand's local TRS.
+	 * Fillet / chamfer are left as authored intent. Extrude / revolve return false.
+	 */
+	bool bakeToMesh(MEcs& ecs, entt::entity e);
+
   private:
+	bool bakeToMeshDepth(MEcs& ecs, entt::entity e, int depth);
 	bool m_available = false;
 	std::string m_lastError;
 };

@@ -35,6 +35,16 @@ bool toCMesh(
 
 /** @brief Build a Manifold from a triangle `CMesh` (positions + indices). */
 ::manifold::Manifold fromCMesh(const ecs::CMesh& mesh, std::string* err = nullptr);
+
+/** @brief Circular cylinder, height along +Y (Manifold::Cylinder). */
+::manifold::Manifold cylinder(double height, double radius, int circularSegments = 0,
+							  bool center = true);
+
+/** @brief Sphere at the origin (Manifold::Sphere). */
+::manifold::Manifold sphere(double radius, int circularSegments = 0);
+
+/** @brief Boolean intersection `a ∩ b`. */
+::manifold::Manifold intersect(const ::manifold::Manifold& a, const ::manifold::Manifold& b);
 #endif
 
 } // namespace manifold

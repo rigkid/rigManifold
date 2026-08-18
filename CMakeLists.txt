@@ -14,7 +14,7 @@ if(NOT TARGET rigComponent)
 	endif()
 endif()
 
-# Opt-in CSG kernel (desktop-first). CI / heroes default ON so available() is real.
+# Opt-in CSG kernel. Default ON so Pi and desktop both get a real bake.
 option(RIGMANIFOLD_FETCH_KERNEL "Fetch elalish/manifold via FetchContent" ON)
 
 set(_rigManifold_has_kernel OFF)

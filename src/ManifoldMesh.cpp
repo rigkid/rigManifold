@@ -2,6 +2,8 @@
 
 #include <cstdint>
 
+#include "MeshFaces.h"
+
 namespace rigkit {
 namespace manifold {
 
@@ -32,6 +34,7 @@ bool toCMesh(const ::manifold::Manifold& solid, ecs::CMesh& out, std::string* er
 								   gl.vertProperties[o + 2]);
 	}
 	out.indices.assign(gl.triVerts.begin(), gl.triVerts.end());
+	ecs::meshFinishFaces(out);
 	return !out.positions.empty() && !out.indices.empty();
 }
 
@@ -45,6 +48,18 @@ bool toCMesh(const ::manifold::Manifold& solid, ecs::CMesh& out, std::string* er
 
 ::manifold::Manifold unite(const ::manifold::Manifold& a, const ::manifold::Manifold& b) {
 	return a + b;
+}
+
+::manifold::Manifold intersect(const ::manifold::Manifold& a, const ::manifold::Manifold& b) {
+	return a ^ b;
+}
+
+::manifold::Manifold cylinder(double height, double radius, int circularSegments, bool center) {
+	return ::manifold::Manifold::Cylinder(height, radius, radius, circularSegments, center);
+}
+
+::manifold::Manifold sphere(double radius, int circularSegments) {
+	return ::manifold::Manifold::Sphere(radius, circularSegments);
 }
 
 ::manifold::Manifold fromCMesh(const ecs::CMesh& mesh, std::string* err) {
