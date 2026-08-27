@@ -5,7 +5,7 @@
   "version": "0.1.0",
   "author": "Rigkid",
   "license": "MIT Rigkid Contributors",
-  "description": "Manifold CSG → CMesh (FetchContent kernel; Pi floor).",
+  "description": "Manifold CSG to CMesh (FetchContent kernel; Pi floor).",
   "dependencies": [
     "rigComponent"
   ],

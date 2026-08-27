@@ -1,8 +1,6 @@
 #include "rigManifold.h"
 
-#include <memory>
-#include <glm/gtc/matrix_inverse.hpp>
-#include <spdlog/spdlog.h>
+#include "core/pack/PackRegistry.h"
 #include "CCadBoolean.h"
 #include "CCadBox.h"
 #include "CCadCylinder.h"
@@ -11,7 +9,10 @@
 #include "CCadSphere.h"
 #include "CTransform.h"
 #include "ManifoldMesh.h"
-#include "core/pack/PackRegistry.h"
+
+#include <glm/gtc/matrix_inverse.hpp>
+#include <memory>
+#include <spdlog/spdlog.h>
 
 namespace rigkit {
 namespace {
@@ -49,17 +50,17 @@ bool rigManifold::init() {
 #if defined(RIGMANIFOLD_HAS_KERNEL)
 	m_available = true;
 	m_lastError.clear();
-	spdlog::info("[rigManifold] init — Manifold kernel linked");
+	spdlog::info("[rigManifold] init - Manifold kernel linked");
 #else
 	m_available = false;
 	m_lastError = "Manifold kernel not linked (configure with RIGMANIFOLD_FETCH_KERNEL=ON)";
-	spdlog::info("[rigManifold] init — {}", m_lastError);
+	spdlog::info("[rigManifold] init - {}", m_lastError);
 #endif
 	return true;
 }
 
 void rigManifold::setup() {
-	spdlog::info("[rigManifold] setup — available={}", m_available);
+	spdlog::info("[rigManifold] setup - available={}", m_available);
 }
 
 bool rigManifold::makeCube(ecs::CMesh& out, float sx, float sy, float sz, bool center) {

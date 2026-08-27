@@ -2,10 +2,9 @@
 
 #include <string>
 
-#include "CMesh.h"
-
 #if defined(RIGMANIFOLD_HAS_KERNEL)
 #include <manifold/manifold.h>
+#include "CMesh.h"
 #endif
 
 namespace rigkit {

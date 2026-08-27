@@ -2,7 +2,7 @@
   "name": "cad",
   "version": "0.1.0",
   "license": "MIT",
-  "description": "Lightweight CAD — CSG box minus cylinder, bake, orbit, author chrome. Pi floor.",
+  "description": "Kids-bed box modeler - click, ImGuizmo, add cube, bake, orbit, author chrome. Pi floor.",
   "window": { "width": 1100, "height": 700, "title": "cad" },
   "dependencies": [
     {
@@ -28,6 +28,11 @@
     {
       "name": "rigImGui",
       "url": "https://github.com/rigkid/rigImGui.git",
+      "ref": "main"
+    },
+    {
+      "name": "rigMeshEdit",
+      "url": "https://github.com/rigkid/rigMeshEdit.git",
       "ref": "main"
     }
   ]

@@ -1,6 +1,6 @@
 # csg
 
-Hero for **rigManifold** — CSG difference solid via **rigRender3D**.
+Hero for **rigManifold** - CSG difference solid via **rigRender3D**.
 
 ```bash
 cmake -S . -B build

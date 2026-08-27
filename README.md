@@ -4,7 +4,7 @@
 ![preview](examples/csg/img/preview.png)
 
 
-[Manifold](https://github.com/elalish/manifold) CSG → **`CMesh`**.
+[Manifold](https://github.com/elalish/manifold) CSG to **`CMesh`**.
 
 ## Status
 
@@ -16,7 +16,7 @@ option for a pack-only stub build (`available()` false).
 
 `bakeToMesh` walks `CCadBox` / `CCadCylinder` / `CCadSphere` / `CCadBoolean`
 (Contract `rig.cad.*`). Extrude, revolve, and fillet/chamfer stay authored
-data — this kernel does not evaluate them.
+data - this kernel does not evaluate them.
 
 ## Usage
 

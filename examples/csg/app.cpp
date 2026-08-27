@@ -1,17 +1,18 @@
 #include "app.h"
 
-#include "rendering/U_gladGlfw.h"
-#include <spdlog/spdlog.h>
-#include "CLight.h"
-#include "CMesh.h"
-#include "CTransform.h"
-#include "core/RigKitEngine.h"
 #include "core/pack/MPack.h"
+#include "core/RigKitEngine.h"
+#include "rendering/U_gladGlfw.h"
 #include "packs/rigComponent/src/rig.h"
 #include "packs/rigComponent/src/rigComponent.h"
 #include "packs/rigManifold/src/rigManifold.h"
 #include "packs/rigRender3D/src/rigRender3D.h"
 #include "packs/rigSystems/src/rigSystems.h"
+#include "CLight.h"
+#include "CMesh.h"
+#include "CTransform.h"
+
+#include <spdlog/spdlog.h>
 
 void ManifoldApp::parseCommandLineArgs(const rigkit::CommandLineArgs& args) {
 	IApp::parseCommandLineArgs(args);
@@ -21,7 +22,7 @@ void ManifoldApp::parseCommandLineArgs(const rigkit::CommandLineArgs& args) {
 }
 
 void ManifoldApp::setup() {
-	spdlog::info("manifold — Manifold CSG → CMesh");
+	spdlog::info("manifold - Manifold CSG to CMesh");
 	m_engine->setClearColor(0.08f, 0.09f, 0.12f, 1.0f);
 
 	auto* packs = m_engine->getPackManager();
@@ -52,7 +53,7 @@ void ManifoldApp::setup() {
 
 	m_smokeOk = false;
 	if (!man->available()) {
-		spdlog::error("manifold — available()=false ({})", man->lastError());
+		spdlog::error("manifold - available()=false ({})", man->lastError());
 	} else {
 		rigkit::ecs::CMesh outer;
 		rigkit::ecs::CMesh inner;
@@ -60,12 +61,12 @@ void ManifoldApp::setup() {
 		if (!man->makeCube(outer, 2.0f, 1.5f, 1.2f, true) ||
 			!man->makeCube(inner, 1.0f, 0.7f, 1.4f, true) ||
 			!man->makeDifference(result, outer, inner)) {
-			spdlog::error("manifold — CSG failed: {}", man->lastError());
+			spdlog::error("manifold - CSG failed: {}", man->lastError());
 		} else {
 			rig::makeMesh(*ecs, std::move(result.positions), std::move(result.indices), result.mode,
 						  rig::fill(0.95f, 0.55f, 0.25f), "manifold-diff");
 			m_smokeOk = true;
-			spdlog::info("manifold — CSG difference ok (available=true)");
+			spdlog::info("manifold - CSG difference ok (available=true)");
 		}
 	}
 

@@ -1,7 +1,6 @@
 #include "ManifoldMesh.h"
 
 #include <cstdint>
-
 #include "MeshFaces.h"
 
 namespace rigkit {

@@ -7,7 +7,7 @@ class ManifoldApp : public rigkit::IApp {
 	ManifoldApp() {
 		window().width = 800;
 		window().height = 600;
-		window().title = "rigManifold — manifold";
+		window().title = "rigManifold - manifold";
 	}
 	void parseCommandLineArgs(const rigkit::CommandLineArgs& args) override;
 	void setup() override;
