@@ -5,10 +5,12 @@
 #include "core/IMui.h"
 #include "core/RigKitEngine.h"
 #include "core/pack/MPack.h"
-#include "packs/rigComponent/src/CCadBoolean.h"
-#include "packs/rigComponent/src/CCadBox.h"
-#include "packs/rigComponent/src/CCadCylinder.h"
-#include "packs/rigComponent/src/CCadSphere.h"
+#include "packs/rigCadComponent/src/CCadBoolean.h"
+#include "packs/rigCadComponent/src/CCadBox.h"
+#include "packs/rigCadComponent/src/CCadCylinder.h"
+#include "packs/rigCadComponent/src/CCadSphere.h"
+#include "packs/rigCadComponent/src/rig/cad.h"
+#include "packs/rigCadComponent/src/rigCadComponent.h"
 #include "packs/rigComponent/src/CCamera.h"
 #include "packs/rigComponent/src/CDrawStyle.h"
 #include "packs/rigComponent/src/CFaceSelection.h"
@@ -866,6 +868,7 @@ void CadApp::setup() {
 		return;
 	}
 	packs->registerPack<rigkit::rigComponent>();
+	packs->registerPack<rigkit::rigCadComponent>();
 	packs->registerPack<rigkit::rigSystems>();
 	packs->registerPack<rigkit::rigRender3D>();
 	packs->registerPack<rigkit::rigManifold>();

@@ -7,7 +7,9 @@
   "license": "MIT Rigkid Contributors",
   "description": "Manifold CSG to CMesh (FetchContent kernel; Pi floor).",
   "dependencies": [
-    "rigComponent"
+    "rigComponent",
+    "rigCadComponent",
+    "rigProject"
   ],
   "include_paths": [
     "src"

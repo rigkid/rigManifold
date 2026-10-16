@@ -7,8 +7,10 @@
 #include "CCadRevolve.h"
 #include "CCadSphere.h"
 #include "CTransform.h"
+#include "CadSerializers.h"
 #include "ManifoldMesh.h"
 #include "core/pack/PackRegistry.h"
+#include "rigProject.h"
 
 #include <glm/gtc/matrix_inverse.hpp>
 #include <memory>
@@ -60,6 +62,12 @@ bool rigManifold::init() {
 }
 
 void rigManifold::setup() {
+	if (auto* doc = getPack<rigProject>("rigProject")) {
+		cad::registerProjectSerializers(doc->serializer().registry());
+		spdlog::info("[rigManifold] filed CAD .rig codecs");
+	} else {
+		spdlog::warn("[rigManifold] rigProject not loaded - CAD .rig codecs skipped");
+	}
 	spdlog::info("[rigManifold] setup - available={}", m_available);
 }
 

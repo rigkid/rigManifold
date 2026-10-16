@@ -3,7 +3,11 @@
   "version": "0.1.0",
   "license": "MIT",
   "description": "Kids-bed box modeler - click, ImGuizmo, add cube, bake, orbit, author chrome. Pi floor.",
-  "window": { "width": 1100, "height": 700, "title": "cad" },
+  "window": {
+    "width": 1100,
+    "height": 700,
+    "title": "cad"
+  },
   "dependencies": [
     {
       "name": "rigComponent",
@@ -33,6 +37,11 @@
     {
       "name": "rigMeshEdit",
       "url": "https://github.com/rigkid/rigMeshEdit.git",
+      "ref": "main"
+    },
+    {
+      "name": "rigCadComponent",
+      "url": "https://github.com/rigkid/rigCadComponent.git",
       "ref": "main"
     }
   ]

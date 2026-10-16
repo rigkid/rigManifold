@@ -47,15 +47,44 @@ if(RIGMANIFOLD_FETCH_KERNEL)
 	endif()
 endif()
 
+if(NOT TARGET rigCadComponent)
+	if(DEFINED RIGKIT_ROOT AND NOT RIGKIT_ROOT STREQUAL "")
+		set(_rigCadComponent_dir "${RIGKIT_ROOT}/packs/rigCadComponent")
+	else()
+		set(_rigCadComponent_dir "${CMAKE_SOURCE_DIR}/packs/rigCadComponent")
+	endif()
+	if(EXISTS "${_rigCadComponent_dir}/CMakeLists.txt")
+		add_subdirectory("${_rigCadComponent_dir}" "${CMAKE_BINARY_DIR}/packs/rigCadComponent")
+	else()
+		message(FATAL_ERROR "rigManifold requires rigCadComponent under packs/rigCadComponent")
+	endif()
+endif()
+
+if(NOT TARGET rigProject)
+	if(DEFINED RIGKIT_ROOT AND NOT RIGKIT_ROOT STREQUAL "")
+		set(_rigProject_dir "${RIGKIT_ROOT}/packs/rigProject")
+	else()
+		set(_rigProject_dir "${CMAKE_SOURCE_DIR}/packs/rigProject")
+	endif()
+	if(EXISTS "${_rigProject_dir}/CMakeLists.txt")
+		add_subdirectory("${_rigProject_dir}" "${CMAKE_BINARY_DIR}/packs/rigProject")
+	endif()
+endif()
+
 add_library(${PACK_NAME} STATIC
 	src/rigManifold.cpp
 	src/rigManifold.h
 	src/ManifoldMesh.cpp
 	src/ManifoldMesh.h
+	src/CadSerializers.cpp
+	src/CadSerializers.h
 )
-target_link_libraries(${PACK_NAME} PUBLIC rigkit)
+target_link_libraries(${PACK_NAME} PUBLIC rigkit rigCadComponent)
 if(TARGET rigComponent)
 	target_link_libraries(${PACK_NAME} PUBLIC rigComponent)
+endif()
+if(TARGET rigProject)
+	target_link_libraries(${PACK_NAME} PUBLIC rigProject)
 endif()
 target_include_directories(${PACK_NAME} PUBLIC
 	$<BUILD_INTERFACE:${CMAKE_CURRENT_LIST_DIR}/src>
