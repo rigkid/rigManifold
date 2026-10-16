@@ -1,10 +1,10 @@
 #include "app.h"
 #include "packs/rigImGui/src/OrthoViewWindow.h"
 
-#include "core/IMui.h"
-#include "core/pack/MPack.h"
-#include "core/RigKitEngine.h"
 #include "rendering/U_gladGlfw.h"
+#include "core/IMui.h"
+#include "core/RigKitEngine.h"
+#include "core/pack/MPack.h"
 #include "packs/rigComponent/src/CCadBoolean.h"
 #include "packs/rigComponent/src/CCadBox.h"
 #include "packs/rigComponent/src/CCadCylinder.h"
@@ -33,19 +33,19 @@
 #include "packs/rigSystems/src/SHierarchy.h"
 #include "packs/rigSystems/src/rigSystems.h"
 
+#include <glm/gtc/matrix_transform.hpp>
+#include <glm/gtc/type_ptr.hpp>
+#include <ImGuizmo.h>
 #include <algorithm>
 #include <cmath>
 #include <cstdint>
 #include <cstring>
 #include <imgui.h>
-#include <ImGuizmo.h>
 #include <iostream>
+#include <spdlog/spdlog.h>
 #include <string>
 #include <unordered_set>
 #include <vector>
-#include <glm/gtc/matrix_transform.hpp>
-#include <glm/gtc/type_ptr.hpp>
-#include <spdlog/spdlog.h>
 
 namespace {
 
@@ -145,7 +145,8 @@ bool isDeletable(rigkit::MEcs& ecs, entt::entity e) {
 		return false;
 	}
 	return isCadSolid(ecs, e) || ecs.hasComponent<rigkit::ecs::COrthoView>(e) ||
-		   (ecs.hasComponent<rigkit::ecs::CMesh>(e) && ecs.hasComponent<rigkit::ecs::CTransform>(e));
+		   (ecs.hasComponent<rigkit::ecs::CMesh>(e) &&
+			ecs.hasComponent<rigkit::ecs::CTransform>(e));
 }
 
 std::string uniqueName(rigkit::MEcs& ecs, const char* base) {
@@ -399,8 +400,7 @@ struct CadPartSnap {
 	rigkit::ecs::CCamera camera;
 };
 
-template <typename T>
-void setComp(rigkit::MEcs& ecs, entt::entity e, bool has, const T& value) {
+template <typename T> void setComp(rigkit::MEcs& ecs, entt::entity e, bool has, const T& value) {
 	if (has) {
 		if (ecs.hasComponent<T>(e)) {
 			ecs.getComponent<T>(e) = value;
@@ -517,9 +517,9 @@ bool samePart(const CadPartSnap& a, const CadPartSnap& b) {
 					 a.box.sizeZ != b.box.sizeZ || a.box.center != b.box.center)) {
 		return false;
 	}
-	if (a.hasCyl && (a.cyl.radius != b.cyl.radius || a.cyl.height != b.cyl.height ||
-					 a.cyl.circularSegments != b.cyl.circularSegments ||
-					 a.cyl.center != b.cyl.center)) {
+	if (a.hasCyl &&
+		(a.cyl.radius != b.cyl.radius || a.cyl.height != b.cyl.height ||
+		 a.cyl.circularSegments != b.cyl.circularSegments || a.cyl.center != b.cyl.center)) {
 		return false;
 	}
 	if (a.hasSphere && (a.sphere.radius != b.sphere.radius ||
@@ -774,8 +774,8 @@ void CadApp::setupAuthorUi() {
 	mui->registerAppAction("Add Cube", [this] { addCube(); });
 	mui->registerAppAction("Add Cylinder", [this] { addCylinder(); });
 	mui->registerAppAction("Add Sphere", [this] { addSphere(); });
-	mui->registerEditAction("Delete", "Del", [this] { return canDelete(); },
-							[this] { deleteSelection(); });
+	mui->registerEditAction(
+		"Delete", "Del", [this] { return canDelete(); }, [this] { deleteSelection(); });
 	mui->setGizmoDrawer([this](float x, float y, float w, float h, rigkit::IMui::GizmoOp op) {
 		m_gizmoX = x;
 		m_gizmoY = y;
@@ -809,11 +809,11 @@ void CadApp::setupAuthorUi() {
 		m_overGizmo = ImGuizmo::IsOver();
 		drawViewCube(*ecs, x, y, w, h);
 	});
-	mui->statusBar().setSlot({"mode",
-							  [this] { return std::string(selectModeLabel(m_selectMode)); }, 80.f});
 	mui->statusBar().setSlot(
-		{"hint",
-		 [] { return std::string("1 object  2 vertex  3 face  Tab cycle  W/E/R gizmo"); }, 0.f});
+		{"mode", [this] { return std::string(selectModeLabel(m_selectMode)); }, 80.f});
+	mui->statusBar().setSlot(
+		{"hint", [] { return std::string("1 object  2 vertex  3 face  Tab cycle  W/E/R gizmo"); },
+		 0.f});
 	mui->setMenuBarRightStatus(
 		[this] { return std::string("cad - ") + selectModeLabel(m_selectMode); });
 	mui->shortcuts().bind({"edit.delete", "Delete", ImGuiKey_Delete, false, false, false, [this] {
@@ -844,8 +844,8 @@ void CadApp::setupAuthorUi() {
 				auto* e = m_engine->getECSManager();
 				if (e) {
 					rigkit::selectEntityOnly(*e, id == rigkit::PropertiesWindow::kNoEntity
-													? entt::null
-													: static_cast<entt::entity>(id));
+													 ? entt::null
+													 : static_cast<entt::entity>(id));
 				}
 			});
 			if (mattress != entt::null) {
@@ -1125,7 +1125,7 @@ void CadApp::handleViewportPick() {
 			if (m_selectMode == CadSelectMode::Vertex) {
 				rig::meshEdit::PickHit vhit;
 				if (rig::meshEdit::pickVertex(*ecs, static_cast<int>(bedW), static_cast<int>(bedH),
-											 localX, localY, vhit)) {
+											  localX, localY, vhit)) {
 					rig::meshEdit::applyVertexPick(*ecs, vhit, toggle);
 					syncPropertiesFromSelection();
 				}
@@ -1243,7 +1243,7 @@ void CadApp::update(float) {
 	handleViewportNav();
 	GLFWwindow* win = m_engine ? m_engine->getWindow() : nullptr;
 	const bool frameDown = win && glfwGetKey(win, GLFW_KEY_F) == GLFW_PRESS &&
-							   !(ImGui::GetCurrentContext() && ImGui::GetIO().WantCaptureKeyboard);
+						   !(ImGui::GetCurrentContext() && ImGui::GetIO().WantCaptureKeyboard);
 	if (frameDown && !m_frameWasDown) {
 		if (auto* ecs = m_engine->getECSManager()) {
 			const auto cam = ecs->findEntity("cad-camera");
@@ -1253,13 +1253,11 @@ void CadApp::update(float) {
 		}
 	}
 	m_frameWasDown = frameDown;
-	const bool kbFree =
-		!ImGui::GetCurrentContext() || !ImGui::GetIO().WantCaptureKeyboard;
-	const bool modeDown = win && kbFree &&
-						  (glfwGetKey(win, GLFW_KEY_TAB) == GLFW_PRESS ||
-						   glfwGetKey(win, GLFW_KEY_1) == GLFW_PRESS ||
-						   glfwGetKey(win, GLFW_KEY_2) == GLFW_PRESS ||
-						   glfwGetKey(win, GLFW_KEY_3) == GLFW_PRESS);
+	const bool kbFree = !ImGui::GetCurrentContext() || !ImGui::GetIO().WantCaptureKeyboard;
+	const bool modeDown =
+		win && kbFree &&
+		(glfwGetKey(win, GLFW_KEY_TAB) == GLFW_PRESS || glfwGetKey(win, GLFW_KEY_1) == GLFW_PRESS ||
+		 glfwGetKey(win, GLFW_KEY_2) == GLFW_PRESS || glfwGetKey(win, GLFW_KEY_3) == GLFW_PRESS);
 	if (modeDown && !m_modeKeyWasDown && win) {
 		if (glfwGetKey(win, GLFW_KEY_1) == GLFW_PRESS) {
 			setSelectMode(CadSelectMode::Object);

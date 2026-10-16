@@ -1,6 +1,5 @@
 #include "rigManifold.h"
 
-#include "core/pack/PackRegistry.h"
 #include "CCadBoolean.h"
 #include "CCadBox.h"
 #include "CCadCylinder.h"
@@ -9,6 +8,7 @@
 #include "CCadSphere.h"
 #include "CTransform.h"
 #include "ManifoldMesh.h"
+#include "core/pack/PackRegistry.h"
 
 #include <glm/gtc/matrix_inverse.hpp>
 #include <memory>
@@ -82,7 +82,7 @@ bool rigManifold::makeCube(ecs::CMesh& out, float sx, float sy, float sz, bool c
 }
 
 bool rigManifold::makeCylinder(ecs::CMesh& out, float radius, float height, int circularSegments,
-							  bool center) {
+							   bool center) {
 	m_lastError.clear();
 	if (!m_available) {
 		m_lastError = "Manifold not available";
