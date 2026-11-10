@@ -14,7 +14,7 @@ Then `available()` is true and `makeCube` / `makeCylinder` / `makeSphere` /
 gets n-gon `loops` via `meshFinishFaces` (a cube is six quads). Disable the
 option for a pack-only stub build (`available()` false).
 
-`bakeToMesh` walks `CCadBox` / `CCadCylinder` / `CCadSphere` / `CCadBoolean`
+`bakeToMesh` walks `CCadCuboid` / `CCadCylinder` / `CCadSphere` / `CCadBoolean`
 (Contract `rig.cad.*`). Extrude, revolve, and fillet/chamfer stay authored
 data - this kernel does not evaluate them.
 

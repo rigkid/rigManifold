@@ -6,7 +6,7 @@
 #include "core/RigKitEngine.h"
 #include "core/pack/MPack.h"
 #include "packs/rigCadComponent/src/CCadBoolean.h"
-#include "packs/rigCadComponent/src/CCadBox.h"
+#include "packs/rigCadComponent/src/CCadCuboid.h"
 #include "packs/rigCadComponent/src/CCadCylinder.h"
 #include "packs/rigCadComponent/src/CCadSphere.h"
 #include "packs/rigCadComponent/src/rig/cad.h"
@@ -81,7 +81,7 @@ void syncCadTransforms(rigkit::MEcs& ecs) {
 			ecs.getComponent<rigkit::ecs::CTransform>(e).syncRotationFromEuler();
 		}
 	};
-	for (auto e : ecs.view<rigkit::ecs::CCadBox>()) {
+	for (auto e : ecs.view<rigkit::ecs::CCadCuboid>()) {
 		sync(e);
 	}
 	for (auto e : ecs.view<rigkit::ecs::CCadCylinder>()) {
@@ -97,8 +97,8 @@ void syncCadTransforms(rigkit::MEcs& ecs) {
 
 uint64_t cadBakeKey(rigkit::MEcs& ecs) {
 	uint64_t h = 0xcbf29ce484222325ULL;
-	for (auto e : ecs.view<rigkit::ecs::CCadBox>()) {
-		const auto& b = ecs.getComponent<rigkit::ecs::CCadBox>(e);
+	for (auto e : ecs.view<rigkit::ecs::CCadCuboid>()) {
+		const auto& b = ecs.getComponent<rigkit::ecs::CCadCuboid>(e);
 		h = mixf(h, b.sizeX);
 		h = mixf(h, b.sizeY);
 		h = mixf(h, b.sizeZ);
@@ -134,7 +134,7 @@ uint64_t cadBakeKey(rigkit::MEcs& ecs) {
 }
 
 bool isCadSolid(rigkit::MEcs& ecs, entt::entity e) {
-	return ecs.hasComponent<rigkit::ecs::CCadBox>(e) ||
+	return ecs.hasComponent<rigkit::ecs::CCadCuboid>(e) ||
 		   ecs.hasComponent<rigkit::ecs::CCadCylinder>(e) ||
 		   ecs.hasComponent<rigkit::ecs::CCadSphere>(e) ||
 		   ecs.hasComponent<rigkit::ecs::CCadBoolean>(e);
@@ -164,9 +164,9 @@ std::string uniqueName(rigkit::MEcs& ecs, const char* base) {
 	return std::string(base) + "-x";
 }
 
-entt::entity poseCadBox(rigkit::MEcs& ecs, float sx, float sy, float sz, const glm::vec3& pos,
+entt::entity poseCadCuboid(rigkit::MEcs& ecs, float sx, float sy, float sz, const glm::vec3& pos,
 						const rigkit::ecs::CDrawStyle& style, const std::string& name) {
-	auto e = rig::makeCadBox(ecs, sx, sy, sz, true, name);
+	auto e = rig::makeCadCuboid(ecs, sx, sy, sz, true, name);
 	ecs.addComponent(e, style);
 	ecs.getComponent<rigkit::ecs::CTransform>(e).position = pos;
 	return e;
@@ -206,16 +206,16 @@ entt::entity buildKidsBed(rigkit::MEcs& ecs) {
 	const float railY = legH + platH + railH * 0.5f - 0.02f;
 	const float railZ = W * 0.5f + railT * 0.5f;
 
-	poseCadBox(ecs, leg, legH, leg, {-hx, legH * 0.5f, -hz}, woodDark, "leg-fl");
-	poseCadBox(ecs, leg, legH, leg, {hx, legH * 0.5f, -hz}, woodDark, "leg-fr");
-	poseCadBox(ecs, leg, legH, leg, {-hx, legH * 0.5f, hz}, woodDark, "leg-bl");
-	poseCadBox(ecs, leg, legH, leg, {hx, legH * 0.5f, hz}, woodDark, "leg-br");
-	poseCadBox(ecs, L, platH, W - 0.04f, {0.f, platY, 0.f}, wood, "platform");
-	poseCadBox(ecs, L, railH, railT, {0.f, railY, -railZ}, wood, "rail-left");
-	poseCadBox(ecs, L, railH, railT, {0.f, railY, railZ}, wood, "rail-right");
-	poseCadBox(ecs, headT, headH, W + railT * 2.f, {-(L * 0.5f + headT * 0.5f), headH * 0.5f, 0.f},
+	poseCadCuboid(ecs, leg, legH, leg, {-hx, legH * 0.5f, -hz}, woodDark, "leg-fl");
+	poseCadCuboid(ecs, leg, legH, leg, {hx, legH * 0.5f, -hz}, woodDark, "leg-fr");
+	poseCadCuboid(ecs, leg, legH, leg, {-hx, legH * 0.5f, hz}, woodDark, "leg-bl");
+	poseCadCuboid(ecs, leg, legH, leg, {hx, legH * 0.5f, hz}, woodDark, "leg-br");
+	poseCadCuboid(ecs, L, platH, W - 0.04f, {0.f, platY, 0.f}, wood, "platform");
+	poseCadCuboid(ecs, L, railH, railT, {0.f, railY, -railZ}, wood, "rail-left");
+	poseCadCuboid(ecs, L, railH, railT, {0.f, railY, railZ}, wood, "rail-right");
+	poseCadCuboid(ecs, headT, headH, W + railT * 2.f, {-(L * 0.5f + headT * 0.5f), headH * 0.5f, 0.f},
 			   wood, "headboard");
-	return poseCadBox(ecs, L - 0.02f, matH, W - 0.04f, {0.f, matY, 0.f}, linen, "mattress");
+	return poseCadCuboid(ecs, L - 0.02f, matH, W - 0.04f, {0.f, matY, 0.f}, linen, "mattress");
 }
 
 float keepSize(float v) {
@@ -239,12 +239,12 @@ bool foldCadScale(rigkit::MEcs& ecs) {
 		return s;
 	};
 
-	for (auto e : ecs.view<rigkit::ecs::CCadBox, rigkit::ecs::CTransform>()) {
+	for (auto e : ecs.view<rigkit::ecs::CCadCuboid, rigkit::ecs::CTransform>()) {
 		const glm::vec3 s = take(e);
 		if (s.x == 1.f && s.y == 1.f && s.z == 1.f) {
 			continue;
 		}
-		auto& b = ecs.getComponent<rigkit::ecs::CCadBox>(e);
+		auto& b = ecs.getComponent<rigkit::ecs::CCadCuboid>(e);
 		b.sizeX = keepSize(b.sizeX * s.x);
 		b.sizeY = keepSize(b.sizeY * s.y);
 		b.sizeZ = keepSize(b.sizeZ * s.z);
@@ -292,7 +292,7 @@ bool bakeCadSolids(rigkit::rigManifold& man, rigkit::MEcs& ecs) {
 			ok = false;
 		}
 	};
-	for (auto e : ecs.view<rigkit::ecs::CCadBox>()) {
+	for (auto e : ecs.view<rigkit::ecs::CCadCuboid>()) {
 		bake(e);
 	}
 	for (auto e : ecs.view<rigkit::ecs::CCadCylinder>()) {
@@ -389,7 +389,7 @@ struct CadPartSnap {
 	bool hasMesh = false;
 	rigkit::ecs::CMesh mesh;
 	bool hasBox = false;
-	rigkit::ecs::CCadBox box;
+	rigkit::ecs::CCadCuboid box;
 	bool hasCyl = false;
 	rigkit::ecs::CCadCylinder cyl;
 	bool hasSphere = false;
@@ -429,9 +429,9 @@ CadPartSnap capturePart(rigkit::MEcs& ecs, entt::entity e) {
 		s.hasMesh = true;
 		s.mesh = ecs.getComponent<rigkit::ecs::CMesh>(e);
 	}
-	if (ecs.hasComponent<rigkit::ecs::CCadBox>(e)) {
+	if (ecs.hasComponent<rigkit::ecs::CCadCuboid>(e)) {
 		s.hasBox = true;
-		s.box = ecs.getComponent<rigkit::ecs::CCadBox>(e);
+		s.box = ecs.getComponent<rigkit::ecs::CCadCuboid>(e);
 	}
 	if (ecs.hasComponent<rigkit::ecs::CCadCylinder>(e)) {
 		s.hasCyl = true;
@@ -1180,7 +1180,7 @@ void CadApp::addCube() {
 	if (!ecs) {
 		return;
 	}
-	auto e = poseCadBox(*ecs, 0.20f, 0.20f, 0.20f, {0.f, 0.55f, 1.05f},
+	auto e = poseCadCuboid(*ecs, 0.20f, 0.20f, 0.20f, {0.f, 0.55f, 1.05f},
 						rig::fill(0.55f, 0.72f, 0.86f), uniqueName(*ecs, "cube"));
 	finishNewSolid(e);
 }

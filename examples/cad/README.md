@@ -6,7 +6,7 @@ Box modeler on **rigManifold**: a kids bed in meters (Y-up), baked to n-gon `CMe
 
 Thin kernel smoke stays in [`../csg`](../csg) (pack README screenshot). This app exercises `bakeToMesh` over CAD PODs.
 
-Raspberry Pi is the floor. Bake stays off the hot path except when CAD data changes. Scale folds into `CCadBox` size on gizmo release.
+Raspberry Pi is the floor. Bake stays off the hot path except when CAD data changes. Scale folds into `CCadCuboid` size on gizmo release.
 
 ```bash
 cmake -S packs/rigManifold/examples/cad -B packs/rigManifold/examples/cad/build

@@ -13,7 +13,7 @@ namespace rigkit {
  * @details When CMake finds/fetches Manifold, `available()` is true and cube /
  * cylinder / sphere / boolean helpers fill meshes (n-gon `loops` via
  * `meshFinishFaces`). Default ON so Pi and desktop both get a real kernel.
- * `bakeToMesh` walks `CCadBox` / `CCadCylinder` / `CCadSphere` / `CCadBoolean`.
+ * `bakeToMesh` walks `CCadCuboid` / `CCadCylinder` / `CCadSphere` / `CCadBoolean`.
  * Extrude, revolve, and per-edge fillet are authored data - not evaluated here.
  * Bake in Setup, not every frame.
  */

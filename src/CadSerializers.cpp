@@ -2,7 +2,7 @@
 
 #include "AddSerializer.h"
 #include "CCadBoolean.h"
-#include "CCadBox.h"
+#include "CCadCuboid.h"
 #include "CCadChamfer.h"
 #include "CCadCylinder.h"
 #include "CCadDimension.h"
@@ -12,6 +12,9 @@
 #include "CCadSphere.h"
 #include "MeshEdge.h"
 #include "core/TypeJson.h"
+
+#include <string>
+#include <unordered_map>
 
 namespace rigkit {
 namespace {
@@ -41,11 +44,11 @@ void readMeshEdges(const ordered_json& j, std::vector<ecs::MeshEdge>& edges) {
 	}
 }
 
-bool serializeCadBox(entt::registry& reg, entt::entity e, ordered_json& j) {
-	if (!reg.all_of<ecs::CCadBox>(e)) {
+bool serializeCadCuboid(entt::registry& reg, entt::entity e, ordered_json& j) {
+	if (!reg.all_of<ecs::CCadCuboid>(e)) {
 		return false;
 	}
-	const auto& s = reg.get<ecs::CCadBox>(e);
+	const auto& s = reg.get<ecs::CCadCuboid>(e);
 	j["sizeX"] = s.sizeX;
 	j["sizeY"] = s.sizeY;
 	j["sizeZ"] = s.sizeZ;
@@ -55,13 +58,13 @@ bool serializeCadBox(entt::registry& reg, entt::entity e, ordered_json& j) {
 	return true;
 }
 
-bool deserializeCadBox(entt::registry& reg, entt::entity e, const ordered_json& j) {
-	ecs::CCadBox s;
+bool deserializeCadCuboid(entt::registry& reg, entt::entity e, const ordered_json& j) {
+	ecs::CCadCuboid s;
 	s.sizeX = j.value("sizeX", s.sizeX);
 	s.sizeY = j.value("sizeY", s.sizeY);
 	s.sizeZ = j.value("sizeZ", s.sizeZ);
 	s.center = j.value("center", s.center);
-	reg.emplace_or_replace<ecs::CCadBox>(e, s);
+	reg.emplace_or_replace<ecs::CCadCuboid>(e, s);
 	return true;
 }
 
@@ -339,29 +342,73 @@ bool deserializeCadDimension(entt::registry& reg, entt::entity e, const ordered_
 	return true;
 }
 
+void remapName(std::string& value,
+			   const std::unordered_map<std::string, std::string>& nameByDocumentId) {
+	const auto it = nameByDocumentId.find(value);
+	if (it != nameByDocumentId.end()) {
+		value = it->second;
+	}
+}
+
+void remapExtrudeContractRefs(entt::registry& reg,
+							  const std::unordered_map<std::string, std::string>& nameByDocumentId) {
+	for (auto e : reg.view<ecs::CCadExtrude>()) {
+		remapName(reg.get<ecs::CCadExtrude>(e).profile, nameByDocumentId);
+	}
+}
+
+void remapRevolveContractRefs(entt::registry& reg,
+							  const std::unordered_map<std::string, std::string>& nameByDocumentId) {
+	for (auto e : reg.view<ecs::CCadRevolve>()) {
+		remapName(reg.get<ecs::CCadRevolve>(e).profile, nameByDocumentId);
+	}
+}
+
+void remapBooleanContractRefs(entt::registry& reg,
+							  const std::unordered_map<std::string, std::string>& nameByDocumentId) {
+	for (auto e : reg.view<ecs::CCadBoolean>()) {
+		for (auto& id : reg.get<ecs::CCadBoolean>(e).operands) {
+			remapName(id, nameByDocumentId);
+		}
+	}
+}
+
+void remapDimensionContractRefs(
+	entt::registry& reg, const std::unordered_map<std::string, std::string>& nameByDocumentId) {
+	for (auto e : reg.view<ecs::CCadDimension>()) {
+		auto& s = reg.get<ecs::CCadDimension>(e);
+		remapName(s.a, nameByDocumentId);
+		remapName(s.b, nameByDocumentId);
+	}
+}
+
 } // namespace
 
 namespace cad {
 
 void registerProjectSerializers(project::ComponentSerializerRegistry& registry) {
-	project::addSerializer<ecs::CCadBox>(registry, "CadBox", "rig.cad.box", serializeCadBox,
-										 deserializeCadBox);
+	project::addSerializer<ecs::CCadCuboid>(registry, "CadCuboid", "rig.cad.cuboid",
+											serializeCadCuboid, deserializeCadCuboid);
 	project::addSerializer<ecs::CCadCylinder>(registry, "CadCylinder", "rig.cad.cylinder",
 											  serializeCadCylinder, deserializeCadCylinder);
 	project::addSerializer<ecs::CCadSphere>(registry, "CadSphere", "rig.cad.sphere",
 											serializeCadSphere, deserializeCadSphere);
 	project::addSerializer<ecs::CCadExtrude>(registry, "CadExtrude", "rig.cad.extrude",
-											 serializeCadExtrude, deserializeCadExtrude);
+											 serializeCadExtrude, deserializeCadExtrude, {},
+											 remapExtrudeContractRefs);
 	project::addSerializer<ecs::CCadRevolve>(registry, "CadRevolve", "rig.cad.revolve",
-											 serializeCadRevolve, deserializeCadRevolve);
+											 serializeCadRevolve, deserializeCadRevolve, {},
+											 remapRevolveContractRefs);
 	project::addSerializer<ecs::CCadBoolean>(registry, "CadBoolean", "rig.cad.boolean",
-											 serializeCadBoolean, deserializeCadBoolean);
+											 serializeCadBoolean, deserializeCadBoolean, {},
+											 remapBooleanContractRefs);
 	project::addSerializer<ecs::CCadFillet>(registry, "CadFillet", "rig.cad.fillet",
 											serializeCadFillet, deserializeCadFillet);
 	project::addSerializer<ecs::CCadChamfer>(registry, "CadChamfer", "rig.cad.chamfer",
 											 serializeCadChamfer, deserializeCadChamfer);
 	project::addSerializer<ecs::CCadDimension>(registry, "CadDimension", "rig.cad.dimension",
-											   serializeCadDimension, deserializeCadDimension);
+											   serializeCadDimension, deserializeCadDimension, {},
+											   remapDimensionContractRefs);
 }
 
 } // namespace cad

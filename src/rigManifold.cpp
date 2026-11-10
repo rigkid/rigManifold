@@ -1,7 +1,7 @@
 #include "rigManifold.h"
 
 #include "CCadBoolean.h"
-#include "CCadBox.h"
+#include "CCadCuboid.h"
 #include "CCadCylinder.h"
 #include "CCadExtrude.h"
 #include "CCadRevolve.h"
@@ -281,8 +281,8 @@ bool rigManifold::bakeToMeshDepth(MEcs& ecs, entt::entity e, int depth) {
 	}
 
 	ecs::CMesh out;
-	if (ecs.hasComponent<ecs::CCadBox>(e)) {
-		const auto& s = ecs.getComponent<ecs::CCadBox>(e);
+	if (ecs.hasComponent<ecs::CCadCuboid>(e)) {
+		const auto& s = ecs.getComponent<ecs::CCadCuboid>(e);
 		if (!makeCube(out, s.sizeX, s.sizeY, s.sizeZ, s.center)) {
 			return false;
 		}
