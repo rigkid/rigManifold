@@ -759,20 +759,14 @@ void CadApp::setupAuthorUi() {
 	mui->addHostPanel(rigkit::HostPanel::Log);
 	mui->setFirstRunHostDockLayout();
 
-	mui->registerViewSubmenu("Camera", [this] {
-		if (ImGui::MenuItem("Top")) {
-			openView(rigkit::ecs::COrthoView::Face::Top);
-		}
-		if (ImGui::MenuItem("Bottom")) {
-			openView(rigkit::ecs::COrthoView::Face::Bottom);
-		}
-		if (ImGui::MenuItem("Left")) {
-			openView(rigkit::ecs::COrthoView::Face::Left);
-		}
-		if (ImGui::MenuItem("Right")) {
-			openView(rigkit::ecs::COrthoView::Face::Right);
-		}
-	});
+	mui->registerViewAction(
+		"Top", [this] { openView(rigkit::ecs::COrthoView::Face::Top); }, {}, "Camera");
+	mui->registerViewAction(
+		"Bottom", [this] { openView(rigkit::ecs::COrthoView::Face::Bottom); }, {}, "Camera");
+	mui->registerViewAction(
+		"Left", [this] { openView(rigkit::ecs::COrthoView::Face::Left); }, {}, "Camera");
+	mui->registerViewAction(
+		"Right", [this] { openView(rigkit::ecs::COrthoView::Face::Right); }, {}, "Camera");
 	mui->registerAppAction("Add Cube", [this] { addCube(); });
 	mui->registerAppAction("Add Cylinder", [this] { addCylinder(); });
 	mui->registerAppAction("Add Sphere", [this] { addSphere(); });
