@@ -751,7 +751,7 @@ void CadApp::setupAuthorUi() {
 					   "View > Camera opens Top / Left / Right / Bottom. "
 					   "Del deletes, Ctrl+Z / Ctrl+Y undo redo. "
 					   "MMB or Alt+LMB orbit, Shift+MMB pan, wheel zoom, F frame.");
-	mui->setGizmoOp(rigkit::IMui::GizmoOp::Translate);
+	mui->setGizmoOp(rigkit::Mui::GizmoOp::Translate);
 	mui->setHandles2DVisible(false);
 
 	mui->addHostPanel(rigkit::HostPanel::Scene);
@@ -772,7 +772,7 @@ void CadApp::setupAuthorUi() {
 	mui->registerAppAction("Add Sphere", [this] { addSphere(); });
 	mui->registerEditAction(
 		"Delete", "Del", [this] { return canDelete(); }, [this] { deleteSelection(); });
-	mui->setGizmoDrawer([this](float x, float y, float w, float h, rigkit::IMui::GizmoOp op) {
+	mui->setGizmoDrawer([this](float x, float y, float w, float h, rigkit::Mui::GizmoOp op) {
 		m_gizmoX = x;
 		m_gizmoY = y;
 		m_gizmoW = w;
@@ -783,21 +783,21 @@ void CadApp::setupAuthorUi() {
 			m_overGizmo = false;
 			return;
 		}
-		if (op != rigkit::IMui::GizmoOp::Select) {
+		if (op != rigkit::Mui::GizmoOp::Select) {
 			auto& state = rig::meshEdit::defaultGizmoState();
 			switch (op) {
-			case rigkit::IMui::GizmoOp::Rotate:
+			case rigkit::Mui::GizmoOp::Rotate:
 				state.operation = rig::meshEdit::Operation::Rotate;
 				break;
-			case rigkit::IMui::GizmoOp::Scale:
+			case rigkit::Mui::GizmoOp::Scale:
 				state.operation = rig::meshEdit::Operation::Scale;
 				break;
-			case rigkit::IMui::GizmoOp::Translate:
+			case rigkit::Mui::GizmoOp::Translate:
 			default:
 				state.operation = rig::meshEdit::Operation::Translate;
 				break;
 			}
-			state.localSpace = (op != rigkit::IMui::GizmoOp::Translate);
+			state.localSpace = (op != rigkit::Mui::GizmoOp::Translate);
 			rig::meshEdit::drawSelected(*ecs, x, y, w, h, state);
 		}
 		// ViewManipulate rewrites ImGuizmo camera; snapshot hover first or
@@ -1216,12 +1216,12 @@ void CadApp::closeGizmoEdit() {
 		foldCadScale(*ecs);
 		syncCadTransforms(*ecs);
 		const char* label = "Move";
-		if (auto* ui = m_engine->getUiManager()) {
-			switch (ui->gizmoOp()) {
-			case rigkit::IMui::GizmoOp::Rotate:
+		if (auto* mui = rigkit::authorMui(*m_engine)) {
+			switch (mui->gizmoOp()) {
+			case rigkit::Mui::GizmoOp::Rotate:
 				label = "Rotate";
 				break;
-			case rigkit::IMui::GizmoOp::Scale:
+			case rigkit::Mui::GizmoOp::Scale:
 				label = "Scale";
 				break;
 			default:
