@@ -1216,7 +1216,7 @@ void CadApp::closeGizmoEdit() {
 		foldCadScale(*ecs);
 		syncCadTransforms(*ecs);
 		const char* label = "Move";
-		if (auto* mui = rigkit::authorMui(*m_engine)) {
+		if (auto* mui = rigkit::rigImGui::mui(m_engine)) {
 			switch (mui->gizmoOp()) {
 			case rigkit::Mui::GizmoOp::Rotate:
 				label = "Rotate";
