@@ -8,7 +8,7 @@
 
 ## Status
 
-With `RIGMANIFOLD_FETCH_KERNEL=ON` (default), CMake FetchContents **Manifold v3.0.1**.
+With `RIGMANIFOLD_FETCH_KERNEL=ON` (default), CMake FetchContents **Manifold v4.0.0**.
 Then `available()` is true and `makeCube` / `makeCylinder` / `makeSphere` /
 `makeDifference` / `makeUnion` / `makeIntersection` fill meshes. CSG output
 gets n-gon `loops` via `meshFinishFaces` (a cube is six quads). Disable the
@@ -38,15 +38,15 @@ Raspberry Pi is the floor. Bake in Setup (or on edit), not every frame.
 ```bash
 cmake -S packs/rigManifold/examples/csg -B packs/rigManifold/examples/csg/build
 cmake --build packs/rigManifold/examples/csg/build
-./packs/rigManifold/examples/csg/build/bin/csg/csg --smoke
+./packs/rigManifold/examples/csg/build/bin/example-csg --smoke
 ```
 
 Shows a CSG difference solid via **rigRender3D**. CAD author chrome:
 
 ```bash
 cmake -S packs/rigManifold/examples/cad -B packs/rigManifold/examples/cad/build
-cmake --build packs/rigManifold/examples/cad/build --target cad
-./packs/rigManifold/examples/cad/build/bin/cad/cad --smoke
+cmake --build packs/rigManifold/examples/cad/build --target example-cad
+./packs/rigManifold/examples/cad/build/bin/example-cad --smoke
 ```
 
 ## License

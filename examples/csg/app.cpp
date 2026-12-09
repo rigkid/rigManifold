@@ -1,16 +1,16 @@
 #include "app.h"
 
-#include "core/pack/MPack.h"
-#include "core/RigKitEngine.h"
 #include "rendering/U_gladGlfw.h"
+#include "CLight.h"
+#include "CMesh.h"
+#include "CTransform.h"
+#include "core/RigKitEngine.h"
+#include "core/pack/MPack.h"
 #include "packs/rigComponent/src/rig.h"
 #include "packs/rigComponent/src/rigComponent.h"
 #include "packs/rigManifold/src/rigManifold.h"
 #include "packs/rigRender3D/src/rigRender3D.h"
 #include "packs/rigSystems/src/rigSystems.h"
-#include "CLight.h"
-#include "CMesh.h"
-#include "CTransform.h"
 
 #include <spdlog/spdlog.h>
 
@@ -45,8 +45,8 @@ void ManifoldApp::setup() {
 	auto cam = rig::makeCamera(*ecs, {0.0f, 1.6f, 5.5f}, true, "manifold-camera");
 	rig::lookAt(ecs->getComponent<rigkit::ecs::CTransform>(cam), {0.0f, 1.6f, 5.5f},
 				{0.0f, 0.0f, 0.0f});
-	auto light =
-		rig::makeLight(*ecs, {2.5f, 3.2f, 2.2f}, rigkit::ecs::CLight::Type::Point, "manifold-light");
+	auto light = rig::makeLight(*ecs, {2.5f, 3.2f, 2.2f}, rigkit::ecs::CLight::Type::Point,
+								"manifold-light");
 	auto& ld = ecs->getComponent<rigkit::ecs::CLight>(light);
 	ld.intensity = 1.2f;
 	ld.ambient = 0.35f;

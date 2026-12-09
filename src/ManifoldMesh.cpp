@@ -13,7 +13,9 @@ bool toCMesh(const ::manifold::Manifold& solid, ecs::CMesh& out, std::string* er
 	out.mode = ecs::CMesh::Mode::Triangles;
 	if (solid.IsEmpty()) {
 		if (err) {
-			*err = "empty manifold";
+			const auto status = solid.Status();
+			*err = status != ::manifold::Manifold::Error::NoError ? ::manifold::ToString(status)
+																  : "empty manifold";
 		}
 		return false;
 	}
@@ -54,11 +56,13 @@ bool toCMesh(const ::manifold::Manifold& solid, ecs::CMesh& out, std::string* er
 }
 
 ::manifold::Manifold cylinder(double height, double radius, int circularSegments, bool center) {
-	return ::manifold::Manifold::Cylinder(height, radius, radius, circularSegments, center);
+	const ::manifold::CircularQuality quality{circularSegments > 0 ? circularSegments : 0};
+	return ::manifold::Manifold::Cylinder(height, radius, radius, quality, center);
 }
 
 ::manifold::Manifold sphere(double radius, int circularSegments) {
-	return ::manifold::Manifold::Sphere(radius, circularSegments);
+	const ::manifold::CircularQuality quality{circularSegments > 0 ? circularSegments : 0};
+	return ::manifold::Manifold::Sphere(radius, quality);
 }
 
 ::manifold::Manifold fromCMesh(const ecs::CMesh& mesh, std::string* err) {
@@ -87,10 +91,14 @@ bool toCMesh(const ::manifold::Manifold& solid, ecs::CMesh& out, std::string* er
 	::manifold::Manifold solid(gl);
 	if (solid.IsEmpty()) {
 		if (err) {
-			*err = "Manifold rejected mesh (not a solid 2-manifold?)";
+			const auto status = solid.Status();
+			*err = status != ::manifold::Manifold::Error::NoError
+					   ? ::manifold::ToString(status)
+					   : "Manifold rejected mesh (not a solid 2-manifold?)";
 		}
+		return solid;
 	}
-	return solid;
+	return solid.RemoveDegenerates();
 }
 
 #else

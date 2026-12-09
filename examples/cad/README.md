@@ -10,10 +10,10 @@ Raspberry Pi is the floor. Bake stays off the hot path except when CAD data chan
 
 ```bash
 cmake -S packs/rigManifold/examples/cad -B packs/rigManifold/examples/cad/build
-cmake --build packs/rigManifold/examples/cad/build --target cad
-./packs/rigManifold/examples/cad/build/bin/cad/cad
-./packs/rigManifold/examples/cad/build/bin/cad/cad --show
-./packs/rigManifold/examples/cad/build/bin/cad/cad --smoke
+cmake --build packs/rigManifold/examples/cad/build --target example-cad
+./packs/rigManifold/examples/cad/build/bin/example-cad
+./packs/rigManifold/examples/cad/build/bin/example-cad --show
+./packs/rigManifold/examples/cad/build/bin/example-cad --smoke
 ```
 
 | Flag | Role |

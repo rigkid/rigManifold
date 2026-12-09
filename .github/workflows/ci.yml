@@ -13,6 +13,26 @@ env:
   HERO: csg
 
 jobs:
+  style:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - name: Install clang-format
+        run: sudo apt-get update && sudo apt-get install -y clang-format
+      - name: Check formatting
+        run: |
+          FILES=$(git ls-files '*.cpp' '*.h' '*.c' '*.hpp' | grep -vE '(^|/)third_party/' || true)
+          EXISTING=""
+          for file in $FILES; do
+            [ -f "$file" ] && EXISTING="$EXISTING $file"
+          done
+          if [ -n "$EXISTING" ]; then
+            echo "Checking clang-format on:$EXISTING"
+            clang-format --dry-run --Werror $EXISTING
+          else
+            echo "No source files to check."
+          fi
+
   example:
     runs-on: ubuntu-latest
     steps:
@@ -26,17 +46,25 @@ jobs:
           fi
 
       - name: Checkout pack
-        uses: actions/checkout@v4
+        uses: actions/checkout@v5
         with:
           path: pack
 
       - name: Checkout RigKit host
-        uses: actions/checkout@v4
+        uses: actions/checkout@v5
         with:
           repository: rigkid/RigKit
           path: host
           submodules: recursive
           token: ${{ secrets.RIGKIT_CI_TOKEN || github.token }}
+
+      - name: Auth private pack remotes for CPM
+        env:
+          RIGKIT_CI_TOKEN: ${{ secrets.RIGKIT_CI_TOKEN }}
+        run: |
+          if [ -n "$RIGKIT_CI_TOKEN" ]; then
+            git config --global url."https://x-access-token:${RIGKIT_CI_TOKEN}@github.com/".insteadOf "https://github.com/"
+          fi
 
       - name: Overlay pack under test
         run: |
@@ -49,7 +77,7 @@ jobs:
           sudo apt-get update
           sudo apt-get install -y build-essential cmake ninja-build pkg-config \
             libx11-dev libxrandr-dev libxinerama-dev libxcursor-dev libxi-dev \
-            libgl1-mesa-dev \
+            libgl1-mesa-dev libgl1-mesa-dri xvfb \
             libwayland-dev libwayland-bin libxkbcommon-dev
 
       - name: Configure hero
@@ -66,4 +94,4 @@ jobs:
 
       - name: CSG smoke
         working-directory: host
-        run: "./packs/${PACK}/examples/${HERO}/build/bin/${HERO}/${HERO} --smoke"
+        run: "xvfb-run -a ./packs/${PACK}/examples/${HERO}/build/bin/example-${HERO} --smoke"

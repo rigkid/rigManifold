@@ -2,8 +2,8 @@
 
 #include "AddSerializer.h"
 #include "CCadBoolean.h"
-#include "CCadCuboid.h"
 #include "CCadChamfer.h"
+#include "CCadCuboid.h"
 #include "CCadCylinder.h"
 #include "CCadDimension.h"
 #include "CCadExtrude.h"
@@ -350,22 +350,22 @@ void remapName(std::string& value,
 	}
 }
 
-void remapExtrudeContractRefs(entt::registry& reg,
-							  const std::unordered_map<std::string, std::string>& nameByDocumentId) {
+void remapExtrudeContractRefs(
+	entt::registry& reg, const std::unordered_map<std::string, std::string>& nameByDocumentId) {
 	for (auto e : reg.view<ecs::CCadExtrude>()) {
 		remapName(reg.get<ecs::CCadExtrude>(e).profile, nameByDocumentId);
 	}
 }
 
-void remapRevolveContractRefs(entt::registry& reg,
-							  const std::unordered_map<std::string, std::string>& nameByDocumentId) {
+void remapRevolveContractRefs(
+	entt::registry& reg, const std::unordered_map<std::string, std::string>& nameByDocumentId) {
 	for (auto e : reg.view<ecs::CCadRevolve>()) {
 		remapName(reg.get<ecs::CCadRevolve>(e).profile, nameByDocumentId);
 	}
 }
 
-void remapBooleanContractRefs(entt::registry& reg,
-							  const std::unordered_map<std::string, std::string>& nameByDocumentId) {
+void remapBooleanContractRefs(
+	entt::registry& reg, const std::unordered_map<std::string, std::string>& nameByDocumentId) {
 	for (auto e : reg.view<ecs::CCadBoolean>()) {
 		for (auto& id : reg.get<ecs::CCadBoolean>(e).operands) {
 			remapName(id, nameByDocumentId);

@@ -165,7 +165,7 @@ std::string uniqueName(rigkit::MEcs& ecs, const char* base) {
 }
 
 entt::entity poseCadCuboid(rigkit::MEcs& ecs, float sx, float sy, float sz, const glm::vec3& pos,
-						const rigkit::ecs::CDrawStyle& style, const std::string& name) {
+						   const rigkit::ecs::CDrawStyle& style, const std::string& name) {
 	auto e = rig::makeCadCuboid(ecs, sx, sy, sz, true, name);
 	ecs.addComponent(e, style);
 	ecs.getComponent<rigkit::ecs::CTransform>(e).position = pos;
@@ -213,8 +213,8 @@ entt::entity buildKidsBed(rigkit::MEcs& ecs) {
 	poseCadCuboid(ecs, L, platH, W - 0.04f, {0.f, platY, 0.f}, wood, "platform");
 	poseCadCuboid(ecs, L, railH, railT, {0.f, railY, -railZ}, wood, "rail-left");
 	poseCadCuboid(ecs, L, railH, railT, {0.f, railY, railZ}, wood, "rail-right");
-	poseCadCuboid(ecs, headT, headH, W + railT * 2.f, {-(L * 0.5f + headT * 0.5f), headH * 0.5f, 0.f},
-			   wood, "headboard");
+	poseCadCuboid(ecs, headT, headH, W + railT * 2.f,
+				  {-(L * 0.5f + headT * 0.5f), headH * 0.5f, 0.f}, wood, "headboard");
 	return poseCadCuboid(ecs, L - 0.02f, matH, W - 0.04f, {0.f, matY, 0.f}, linen, "mattress");
 }
 
@@ -1175,7 +1175,7 @@ void CadApp::addCube() {
 		return;
 	}
 	auto e = poseCadCuboid(*ecs, 0.20f, 0.20f, 0.20f, {0.f, 0.55f, 1.05f},
-						rig::fill(0.55f, 0.72f, 0.86f), uniqueName(*ecs, "cube"));
+						   rig::fill(0.55f, 0.72f, 0.86f), uniqueName(*ecs, "cube"));
 	finishNewSolid(e);
 }
 

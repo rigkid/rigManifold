@@ -2,9 +2,9 @@
 
 #include <string>
 
+#include "CMesh.h"
 #include "core/pack/IPack.h"
 #include "ecs/MEcs.h"
-#include "CMesh.h"
 
 namespace rigkit {
 

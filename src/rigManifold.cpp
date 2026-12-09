@@ -52,7 +52,8 @@ bool rigManifold::init() {
 #if defined(RIGMANIFOLD_HAS_KERNEL)
 	m_available = true;
 	m_lastError.clear();
-	spdlog::info("[rigManifold] init - Manifold kernel linked");
+	const auto ver = ::manifold::Version();
+	spdlog::info("[rigManifold] init - Manifold {}.{}.{} kernel linked", ver[0], ver[1], ver[2]);
 #else
 	m_available = false;
 	m_lastError = "Manifold kernel not linked (configure with RIGMANIFOLD_FETCH_KERNEL=ON)";

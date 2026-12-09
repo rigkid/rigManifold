@@ -23,7 +23,6 @@ set(_rigManifold_kernel_target "")
 if(RIGMANIFOLD_FETCH_KERNEL)
 	include(FetchContent)
 	set(MANIFOLD_TEST OFF CACHE BOOL "" FORCE)
-	set(MANIFOLD_EXPORT OFF CACHE BOOL "" FORCE)
 	set(MANIFOLD_PAR OFF CACHE BOOL "" FORCE)
 	set(MANIFOLD_JSBIND OFF CACHE BOOL "" FORCE)
 	set(MANIFOLD_CBIND OFF CACHE BOOL "" FORCE)
@@ -32,7 +31,7 @@ if(RIGMANIFOLD_FETCH_KERNEL)
 	FetchContent_Declare(
 		manifold
 		GIT_REPOSITORY https://github.com/elalish/manifold.git
-		GIT_TAG v3.0.1
+		GIT_TAG v4.0.0
 		GIT_SHALLOW TRUE
 	)
 	FetchContent_MakeAvailable(manifold)
@@ -92,7 +91,7 @@ target_include_directories(${PACK_NAME} PUBLIC
 if(_rigManifold_has_kernel)
 	target_compile_definitions(${PACK_NAME} PUBLIC RIGMANIFOLD_HAS_KERNEL=1)
 	target_link_libraries(${PACK_NAME} PUBLIC ${_rigManifold_kernel_target})
-	message(STATUS "Configured pack: ${PACK_NAME} (Manifold kernel via FetchContent v3.0.1)")
+	message(STATUS "Configured pack: ${PACK_NAME} (Manifold kernel via FetchContent v4.0.0)")
 else()
 	message(STATUS "Configured pack: ${PACK_NAME} (no Manifold kernel - available()=false)")
 endif()
