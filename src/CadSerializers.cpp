@@ -1,6 +1,5 @@
 #include "CadSerializers.h"
 
-#include "AddSerializer.h"
 #include "CCadBoolean.h"
 #include "CCadChamfer.h"
 #include "CCadCuboid.h"
@@ -12,6 +11,7 @@
 #include "CCadSphere.h"
 #include "MeshEdge.h"
 #include "core/TypeJson.h"
+#include "ecs/AddSerializer.h"
 
 #include <string>
 #include <unordered_map>

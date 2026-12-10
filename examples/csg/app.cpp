@@ -6,6 +6,7 @@
 #include "CTransform.h"
 #include "core/RigKitEngine.h"
 #include "core/pack/MPack.h"
+#include "packs/rig3D/src/rig3D.h"
 #include "packs/rigComponent/src/rig.h"
 #include "packs/rigComponent/src/rigComponent.h"
 #include "packs/rigManifold/src/rigManifold.h"
@@ -31,6 +32,7 @@ void ManifoldApp::setup() {
 	}
 	packs->registerPack(std::make_shared<rigkit::rigComponent>());
 	packs->registerPack(std::make_shared<rigkit::rigSystems>());
+	packs->registerPack(std::make_shared<rigkit::rig3D>());
 	packs->registerPack(std::make_shared<rigkit::rigRender3D>());
 	auto man = std::make_shared<rigkit::rigManifold>();
 	packs->registerPack(man);

@@ -5,6 +5,7 @@
 #include "core/IMui.h"
 #include "core/RigKitEngine.h"
 #include "core/pack/MPack.h"
+#include "packs/rig3D/src/rig3D.h"
 #include "packs/rigCadComponent/src/CCadBoolean.h"
 #include "packs/rigCadComponent/src/CCadCuboid.h"
 #include "packs/rigCadComponent/src/CCadCylinder.h"
@@ -864,6 +865,7 @@ void CadApp::setup() {
 	packs->registerPack<rigkit::rigComponent>();
 	packs->registerPack<rigkit::rigCadComponent>();
 	packs->registerPack<rigkit::rigSystems>();
+	packs->registerPack<rigkit::rig3D>();
 	packs->registerPack<rigkit::rigRender3D>();
 	packs->registerPack<rigkit::rigManifold>();
 	if (!m_showMode) {
