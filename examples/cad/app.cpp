@@ -785,21 +785,21 @@ void CadApp::setupAuthorUi() {
 			return;
 		}
 		if (op != rigkit::Mui::GizmoOp::Select) {
-			auto& state = rig::meshEdit::defaultGizmoState();
+			auto& state = rigkit::meshEdit::defaultGizmoState();
 			switch (op) {
 			case rigkit::Mui::GizmoOp::Rotate:
-				state.operation = rig::meshEdit::Operation::Rotate;
+				state.operation = rigkit::meshEdit::Operation::Rotate;
 				break;
 			case rigkit::Mui::GizmoOp::Scale:
-				state.operation = rig::meshEdit::Operation::Scale;
+				state.operation = rigkit::meshEdit::Operation::Scale;
 				break;
 			case rigkit::Mui::GizmoOp::Translate:
 			default:
-				state.operation = rig::meshEdit::Operation::Translate;
+				state.operation = rigkit::meshEdit::Operation::Translate;
 				break;
 			}
 			state.localSpace = (op != rigkit::Mui::GizmoOp::Translate);
-			rig::meshEdit::drawSelected(*ecs, x, y, w, h, state);
+			rigkit::meshEdit::drawSelected(*ecs, x, y, w, h, state);
 		}
 		// ViewManipulate rewrites ImGuizmo camera; snapshot hover first or
 		// IsOver() stays true and blocks pick.
@@ -1122,18 +1122,18 @@ void CadApp::handleViewportPick() {
 			const bool toggle = (glfwGetKey(win, GLFW_KEY_LEFT_CONTROL) == GLFW_PRESS) ||
 								(glfwGetKey(win, GLFW_KEY_RIGHT_CONTROL) == GLFW_PRESS);
 			if (m_selectMode == CadSelectMode::Vertex) {
-				rig::meshEdit::PickHit vhit;
-				if (rig::meshEdit::pickVertex(*ecs, static_cast<int>(bedW), static_cast<int>(bedH),
+				rigkit::meshEdit::PickHit vhit;
+				if (rigkit::meshEdit::pickVertex(*ecs, static_cast<int>(bedW), static_cast<int>(bedH),
 											  localX, localY, vhit)) {
-					rig::meshEdit::applyVertexPick(*ecs, vhit, toggle);
+					rigkit::meshEdit::applyVertexPick(*ecs, vhit, toggle);
 					syncPropertiesFromSelection();
 				}
 			} else {
-				rig::meshEdit::PickHit hit;
-				if (rig::meshEdit::pickFace(*ecs, static_cast<int>(bedW), static_cast<int>(bedH),
+				rigkit::meshEdit::PickHit hit;
+				if (rigkit::meshEdit::pickFace(*ecs, static_cast<int>(bedW), static_cast<int>(bedH),
 											localX, localY, hit)) {
 					if (m_selectMode == CadSelectMode::Face || toggle) {
-						rig::meshEdit::applyFacePick(*ecs, hit, toggle);
+						rigkit::meshEdit::applyFacePick(*ecs, hit, toggle);
 					} else {
 						selectInUi(hit.entity);
 					}
