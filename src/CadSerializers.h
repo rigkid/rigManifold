@@ -2,7 +2,7 @@
 
 /**
  * @file
- * @brief Register `rig.cad.*` codecs on a document serializer registry.
+ * @brief Register @c rig.cad\.* codecs on a document serializer registry.
  */
 
 namespace rigkit {
